@@ -25,7 +25,15 @@ func (w *Window) Add(sample model.SensorSample) bool {
 		return false
 	}
 	if len(w.Samples) > 0 && sample.At.Sub(w.Samples[len(w.Samples)-1].At) > w.MaxGap {
-		w.MaxGap = sample.At.Sub(w.Samples[len(w.Samples)-1].At)
+		// The gap since the last sample exceeds the continuity limit, meaning
+		// sampling was interrupted (e.g. a detector wire break with no samples
+		// mid-timeline). The evidence on either side of the outage is not
+		// continuous, so discard the stale pre-outage samples and begin a fresh
+		// accumulation from this reading. Without this, a single recovered
+		// low-value reading would inherit the stale clear window and immediately
+		// declare smoke clear. MaxGap is a configured threshold, not an observed
+		// maximum, so it must not be mutated here.
+		w.Samples = nil
 	}
 	w.Samples = append(w.Samples, sample)
 	return w.Clear()
