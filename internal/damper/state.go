@@ -27,7 +27,10 @@ func (s *State) Issue(damperID string) string {
 func (s *State) Feedback(damperID, commandID string, closed bool) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.commands[damperID] == "" {
+	// Only the command issued for the current round may settle feedback.
+	// A late receipt from a previous (timed-out) round must not be reused,
+	// otherwise a fresh retry reports isolated/closed on stale confirmation.
+	if s.commands[damperID] == "" || s.commands[damperID] != commandID {
 		return false
 	}
 	s.closed[damperID] = closed

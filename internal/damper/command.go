@@ -33,7 +33,9 @@ func (l *CommandLog) Issue(damperID string, at time.Time) Command {
 
 func (l *CommandLog) Complete(damperID, commandID string, at time.Time) (Command, error) {
 	current, ok := l.commands[damperID]
-	if !ok {
+	if !ok || current.ID != commandID {
+		// Reject receipts that belong to a previous (timed-out) round so a
+		// retry only consumes confirmation for the command it actually issued.
 		return Command{}, errors.New("stale damper feedback")
 	}
 	current.Closed = true
