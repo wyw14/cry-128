@@ -1,0 +1,4 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>MetroSmoke Equipment</title></head>
+<body><main><h1>Equipment</h1><pre id="output">loading</pre></main>
+<script>fetch('/api/equipment').then(r=>r.json()).then(v=>document.getElementById('output').textContent=JSON.stringify(v,null,2))</script></body></html>
