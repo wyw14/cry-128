@@ -1,0 +1,4 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>MetroSmoke Interlocks</title></head>
+<body><main><h1>Interlocks</h1><pre id="output">loading</pre></main>
+<script>fetch('/api/interlocks').then(r=>r.json()).then(v=>document.getElementById('output').textContent=JSON.stringify(v,null,2))</script></body></html>
